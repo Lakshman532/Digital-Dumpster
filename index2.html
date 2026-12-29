@@ -15,6 +15,7 @@
     <a href="index.html" style="font-size: x-large;">Home</a>
   </div>
     <h1>Upload Photo Form</h1>
+    <p role="note">Demo only. Use sample details and a test image. Submissions go to an external Google service.</p>
     <form id="upload-form" name="google-sheet">
       <label for="name-input">Name:</label>
       <input type="text" id="name-input" name="nameinput" placeholder="Enter your name" required>
@@ -35,14 +36,14 @@
         <option value="Vijayawada">Vijayawada</option>
         <option value="Vizag">Vizag</option>
         <option value="Hyderabad">Hyderabad</option>
-        <option value="Hyderabad">Guntur</option>
-        <option value="Hyderabad">Kammam</option>
-        <option value="Hyderabad">Chennai</option>
-        <option value="Hyderabad">Bangalore</option>
+        <option value="Guntur">Guntur</option>
+        <option value="Kammam">Kammam</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Bangalore">Bangalore</option>
       </select>
       <br><br>
       <label  for="message-input" >Generate Id:</label><br>
-      <input class="id-txt" type = "text" id="input">
+      <input class="id-txt" type = "text" id="input" name="reportId" readonly>
       <button class="id-btn" type = "button" onclick="seconds()">Get Id Number</button>
       <script>
        function seconds(){
@@ -60,9 +61,7 @@
       <iframe id="google_map" src="https://maps.google.co.uk?output=embed"></iframe>
    </div>
 
-    <script src="https://smtpjs.com/v3/smtp.js">
-    </script>
-    //upload to google sheets
+    <!-- Submit the report through the configured Apps Script endpoint. -->
 <script>
   const scriptURL = 'https://script.google.com/macros/s/AKfycbw-i9a2RxUT_ZNpvZgRMK7go-XB36vatk0gyg_rybvQnA_qb1bb4bnTWLULpxgQKhY8PA/exec'
   const form = document.forms['google-sheet']
@@ -70,8 +69,11 @@
   form.addEventListener('submit', e => {
     e.preventDefault()
     fetch(scriptURL, { method: 'POST', body: new FormData(form)})
-      .then(response => alert("Thanks for Contacting us..! We Will Contact You Soon..."))
-      .catch(error => console.error('Error!', error.message))
+      .then(response => {
+        if (!response.ok) throw new Error('Request failed');
+        alert('Request sent. Collection has not been confirmed.');
+      })
+      .catch(() => alert('Submission could not be confirmed.'))
   })
 </script>
 <script>
@@ -85,70 +87,7 @@
   navigator.geolocation.getCurrentPosition(c);
   
 
-    document.getElementById('upload-form').addEventListener('submit', function(event) {
-      event.preventDefault();
-      var name = document.getElementById('name-input').value;
-      var message = document.getElementById('message-input').value;
-      var sendingMail = document.getElementById('mail-input').value;
-      var imageFile = document.getElementsByName('photo-input')[0].files[0];
-      var reader = new FileReader();
 
-        var dropdown = document.getElementById("dropdown");
-        var outputLocation = document.getElementById("dropdown").value;
-			  var specificLocation = dropdown.options[dropdown.selectedIndex].value;
-
-			  // Retrieval
-			  var emailAddresses = getEmailAddresses(specificLocation);
-     
-        function getEmailAddresses(word){
-          switch(word) {
-            case "Vijayawada":
-              return ["kothuridharanipriya@gmail.com", "k.dharanipriya12@outlook.com"];
-            case "Vizag":
-              return ["20501A0594@pvpsit.ac.in", "20501A0595@pvpsit.ac.in"];
-            case "Hyderabad":
-              return ["20501A0594@pvpsit.ac.in", "20501A05E8@pvpsit.ac.in"];
-            case "Guntur":
-              return ["20501A0515@pvpsit.ac.in", "ssree210503@gmail.com"];
-            case "Kammam":
-              return ["20501A0532@pvpsit.ac.in", "luckych050603@gmail.com"];
-            case "Chennai":
-              return ["20501A0532@pvpsit.ac.in", "20501A0515@pvpsit.ac.in"];
-            case "Bangalore":
-              return ["lakshmanchillapalli222@gmail.com", "luckychillapalli222@gmail.com"];
-            default:
-              return [];
-          }
-        }
-     
-        reader.addEventListener('load', function() {
-          var imageDataUrl = reader.result;       
-
-          Email.send({
-            Host : "smtp.elasticemail.com",
-            Username : "20501A0594@pvpsit.ac.in",
-            Password : "23E23DE77591B9544E084E41B78E64FA78CE",
-            To : emailAddresses,
-            From : '20501A0594@pvpsit.ac.in',
-            FromName : "The Digital Dumpster",
-            Subject : "REPORT ON GARBAGE COLLECTION",
-            Body : "I would like to draw your attention towards the prevailing unhygienic conditions of our locality due to heaps of garbage lying on the streets.We request you to look into and collect the garbage as soon as possible.Enclosing the details of the locality with attested images of evidences of un-collected garbage<br/>"+"<h2>Details: </h2>"+ "<br/>From : <br/>Name: "+name+"<br/>Mail id: "+sendingMail+ "<br/>message: "+message+ "<br/>Location: "+outputLocation+ 
-                    " --> Coordinates: "+coords+ "<br/>map url: "+"https://maps.google.co.uk/?q="+lat+"~"+long+"&z=60&output=embed",
-            Attachments: [
-              {
-                name: imageFile.name,
-                data: imageDataUrl.split(',')[1],
-                cid:'myimage'
-              }
-            ]
-          }).then(
-            message => alert(message)
-          );
-      
-        });  
-      reader.readAsDataURL(imageFile);
-
-    });
     
   </script>
   
